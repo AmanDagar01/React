@@ -1,0 +1,32 @@
+## useref()
+
+import { useRef } from "react";
+
+function App() {
+  const countRef = useRef(0);
+
+  function increaseCount() {
+    countRef.current++;
+    console.log(countRef.current);
+  }
+
+  return (
+    <button onClick={increaseCount}>
+      Increase
+    </button>
+  );
+}
+
+
+Important points:
+
+useRef() returns an object.
+
+The object contains a current property.
+
+React preserves the same ref object between renders.
+
+Changing ref.current does not trigger a re-render.
+
+
+
