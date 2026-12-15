@@ -1,0 +1,89 @@
+
+import React, { useState } from 'react';
+
+function App() {
+  const [data, setData] = useState(null);
+  const [order, setOrders] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function fetchUser() {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const [profileRes, ordersRes] = await Promise.all([
+        fetch("https://jsonplaceholder.typicode.com/users/1"),
+        fetch("https://jsonplaceholder.typicode.com/posts?userId=1")
+      ]);
+
+      if (!profileRes.ok || !ordersRes.ok) {
+        throw new Error("Failed to fetch dashboard data");
+      }
+
+      const [profile, orders] = await Promise.all([
+        profileRes.json(),
+        ordersRes.json()
+      ]);
+
+      setData(profile);
+      setOrders(orders);
+
+    } catch (error) {
+      setError(error.message);
+      setData(null);
+      setOrders([]);
+
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const styles = {
+    main: {
+      padding: '20px',
+    },
+    title: {
+      color: '#5C6AC4'
+    },
+  };
+
+  return (
+    <div style={styles.main}>
+      <h1 style={styles.title}>Hello, World!</h1>
+
+      <div>
+        <button onClick={fetchUser} disabled={loading}>
+          {loading ? "Loading..." : "Fetch Dashboard"}
+        </button>
+
+        {/* Loading State */}
+        {loading && <p>Loading dashboard...</p>}
+
+        {/* Error State */}
+        {error && (
+          <p style={{ color: 'red' }}>
+            Error: {error}
+          </p>
+        )}
+
+        {/* Data State */}
+        {!loading && !error && data && (
+          <div>
+            <h2>Profile</h2>
+            <p>Name: {data.name}</p>
+            <p>Email: {data.email}</p>
+            <p>Username: {data.username}</p>
+
+            <h2>Orders</h2>
+            {order.map(item => (
+              <p key={item.id}>{item.title}</p>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default App;

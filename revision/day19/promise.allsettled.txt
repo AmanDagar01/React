@@ -1,0 +1,92 @@
+
+import React, { useState } from 'react';
+
+function App() {
+  const [data, setData] = useState(null);
+  const [order, setOrders] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [orderError, setOrderError] = useState(null);
+
+  async function fetchUser() {
+    try {
+      setLoading(true);
+      setError(null);
+      setOrderError(null);
+
+      const results = await Promise.allSettled([
+        fetch("https://jsonplaceholder.typicode.com/users/1")
+          .then(res => {
+            if (!res.ok) throw new Error("Profile API failed");
+            return res.json();
+          }),
+
+        fetch("https://jsonplaceholder.typicode.com/posts?userId=1")
+          .then(res => {
+            if (!res.ok) throw new Error("Orders API failed");
+            return res.json();
+          })
+      ]);
+
+      // Profile result
+      if (results[0].status === "fulfilled") {
+        setData(results[0].value);
+      } else {
+        setError(results[0].reason.message);
+        setData(null);
+      }
+
+      // Orders result
+      if (results[1].status === "fulfilled") {
+        setOrders(results[1].value);
+      } else {
+        setOrderError(results[1].reason.message);
+        setOrders([]);
+      }
+
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div style={{ padding: '20px' }}>
+      <h1>Hello, World!</h1>
+
+      <button onClick={fetchUser} disabled={loading}>
+        {loading ? "Loading..." : "Fetch Dashboard"}
+      </button>
+
+      {loading && <p>Loading dashboard...</p>}
+
+      {/* Profile */}
+      {error && <p style={{ color: 'red' }}>{error}</p>}
+
+      {data && (
+        <div>
+          <h2>Profile</h2>
+          <p>Name: {data.name}</p>
+          <p>Email: {data.email}</p>
+        </div>
+      )}
+
+      {/* Orders */}
+      {orderError && (
+        <p style={{ color: 'red' }}>{orderError}</p>
+      )}
+
+      {order.length > 0 && (
+        <div>
+          <h2>Orders</h2>
+          {order.map(item => (
+            <p key={item.id}>{item.title}</p>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
