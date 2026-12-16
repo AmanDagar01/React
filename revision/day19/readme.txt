@@ -121,3 +121,34 @@ async function loadDashboard() {
 One important detail: fetch() does not automatically reject for HTTP errors such as 404 or 500. That's why we check response.ok.
 
 
+##########################################################3
+
+then()
+
+Handles success
+
+catch()
+
+Handles errors
+
+finally()
+
+Always executes at settlement
+
+Promise.all()
+
+Waits for all; rejects if one rejects
+
+Promise.allSettled()
+
+Waits for all, regardless of outcome
+
+Promise.race()
+
+First settled Promise wins
+
+Promise.any()
+
+First fulfilled Promise wins
+
+##########################################################################
